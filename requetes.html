@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord d'Analyse Financière</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background-color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tab.active {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .badge-elite {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .badge-strong {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--secondary);
+        }
+        
+        .badge-decent {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+        
+        .badge-weak {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+        
+        .badge-danger {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+        
+        .badge-warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+        
+        .badge-success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .sector-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .sector-table th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                text-align: center;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tableau de Bord d'Analyse Financière</h1>
+            <p class="subtitle">Analysez les entreprises selon les critères de Warren Buffett</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="buffett">Score Buffett</button>
+            <button class="tab" data-tab="momentum">Momentum Cash Flow</button>
+            <button class="tab" data-tab="value">Value Trap Detector</button>
+            <button class="tab" data-tab="short">Short Selling</button>
+            <button class="tab" data-tab="dividend">Dividende</button>
+            <button class="tab" data-tab="sector">Secteurs</button>
+            <button class="tab" data-tab="eliminate">À Éliminer</button>
+            <button class="tab" data-tab="watchlist">Watchlist</button>
+        </div>
+        
+        <div id="buffett" class="tab-content active">
+            <h2>Score Buffett Ultra-Strict</h2>
+            <p>Entreprises classées selon les critères d'investissement de Warren Buffett</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>ROE</th>
+                        <th>ROIC</th>
+                        <th>Dette/Equity</th>
+                        <th>Marge Nette</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>AAPL</td>
+                        <td>Apple Inc.</td>
+                        <td>Technologie</td>
+                        <td>147.3%</td>
+                        <td>56.2%</td>
+                        <td>1.8</td>
+                        <td>25.3%</td>
+                        <td><span class="badge badge-elite">⭐ ELITE</span></td>
+                    </tr>
+                    <tr>
+                        <td>MSFT</td>
+                        <td>Microsoft Corp.</td>
+                        <td>Technologie</td>
+                        <td>45.2%</td>
+                        <td>28.7%</td>
+                        <td>0.6</td>
+                        <td>36.4%</td>
+                        <td><span class="badge badge-elite">⭐ ELITE</span></td>
+                    </tr>
+                    <tr>
+                        <td>JNJ</td>
+                        <td>Johnson & Johnson</td>
+                        <td>Santé</td>
+                        <td>25.8%</td>
+                        <td>18.9%</td>
+                        <td>0.4</td>
+                        <td>18.7%</td>
+                        <td><span class="badge badge-strong">✅ STRONG</span></td>
+                    </tr>
+                    <tr>
+                        <td>KO</td>
+                        <td>Coca-Cola Co.</td>
+                        <td>Consommation</td>
+                        <td>40.1%</td>
+                        <td>16.3%</td>
+                        <td>1.9</td>
+                        <td>24.1%</td>
+                        <td><span class="badge badge-strong">✅ STRONG</span></td>
+                    </tr>
+                    <tr>
+                        <td>XOM</td>
+                        <td>Exxon Mobil</td>
+                        <td>Énergie</td>
+                        <td>18.3%</td>
+                        <td>12.5%</td>
+                        <td>0.3</td>
+                        <td>8.9%</td>
+                        <td><span class="badge badge-decent">🟡 DECENT</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="momentum" class="tab-content">
+            <h2>Momentum Cash Flow Extrême</h2>
+            <p>Entreprises avec une forte génération de cash flow libre</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Cash Flow Libre</th>
+                        <th>Revenus</th>
+                        <th>Marge FCF</th>
+                        <th>Cash Flow Opération</th>
+                        <th>Rendement FCF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>AAPL</td>
+                        <td>Apple Inc.</td>
+                        <td>111.4B</td>
+                        <td>383.3B</td>
+                        <td>29.1%</td>
+                        <td>122.2B</td>
+                        <td>5.8%</td>
+                    </tr>
+                    <tr>
+                        <td>MSFT</td>
+                        <td>Microsoft Corp.</td>
+                        <td>63.3B</td>
+                        <td>211.9B</td>
+                        <td>29.9%</td>
+                        <td>87.6B</td>
+                        <td>3.2%</td>
+                    </tr>
+                    <tr>
+                        <td>GOOGL</td>
+                        <td>Alphabet Inc.</td>
+                        <td>69.4B</td>
+                        <td>307.4B</td>
+                        <td>22.6%</td>
+                        <td>91.5B</td>
+                        <td>4.1%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="value" class="tab-content">
+            <h2>Value Trap Detector</h2>
+            <p>Identification des vraies opportunités value vs. les pièges value</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>P/E</th>
+                        <th>P/B</th>
+                        <th>P/FCF</th>
+                        <th>EV/EBITDA</th>
+                        <th>ROE</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>INTC</td>
+                        <td>Intel Corp.</td>
+                        <td>Semi-conducteurs</td>
+                        <td>15.2</td>
+                        <td>1.1</td>
+                        <td>12.3</td>
+                        <td>8.5</td>
+                        <td>8.2%</td>
+                        <td><span class="badge badge-warning">⚠️ VALUE_TRAP</span></td>
+                    </tr>
+                    <tr>
+                        <td>BMY</td>
+                        <td>Bristol-Myers Squibb</td>
+                        <td>Pharmaceutique</td>
+                        <td>9.8</td>
+                        <td>3.2</td>
+                        <td>10.5</td>
+                        <td>7.3</td>
+                        <td>25.1%</td>
+                        <td><span class="badge badge-success">✅ SOLID_VALUE</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="short" class="tab-content">
+            <h2>Short Selling Candidates</h2>
+            <p>Entreprises présentant des signaux de risque élevé</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>Dette/Equity</th>
+                        <th>Couv. Intérêts</th>
+                        <th>Ratio Courant</th>
+                        <th>Revenu Net</th>
+                        <th>Signal</th>
+                        <th>Score Risque</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>AMC</td>
+                        <td>AMC Entertainment</td>
+                        <td>Divertissement</td>
+                        <td>5.8</td>
+                        <td>0.3</td>
+                        <td>0.6</td>
+                        <td>-1.2B</td>
+                        <td><span class="badge badge-danger">🚨 DANGEROUS_DEBT</span></td>
+                        <td>8</td>
+                    </tr>
+                    <tr>
+                        <td>BBBY</td>
+                        <td>Bed Bath & Beyond</td>
+                        <td>Détail</td>
+                        <td>4.2</td>
+                        <td>0.8</td>
+                        <td>0.9</td>
+                        <td>-350M</td>
+                        <td><span class="badge badge-danger">🔥 INTEREST_CRISIS</span></td>
+                        <td>7</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="dividend" class="tab-content">
+            <h2>Dividend Trap vs Quality Income</h2>
+            <p>Analyse de la qualité et durabilité des dividendes</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>Rendement Div.</th>
+                        <th>Rendement Bénéf.</th>
+                        <th>Payout Ratio</th>
+                        <th>ROE</th>
+                        <th>Dette/Equity</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>T</td>
+                        <td>AT&T Inc.</td>
+                        <td>Télécom</td>
+                        <td>7.2%</td>
+                        <td>5.8%</td>
+                        <td>1.24</td>
+                        <td>12.3%</td>
+                        <td>1.4</td>
+                        <td><span class="badge badge-danger">🚨 DIVIDEND_TRAP</span></td>
+                    </tr>
+                    <tr>
+                        <td>JNJ</td>
+                        <td>Johnson & Johnson</td>
+                        <td>Santé</td>
+                        <td>2.9%</td>
+                        <td>6.2%</td>
+                        <td>0.47</td>
+                        <td>25.8%</td>
+                        <td>0.4</td>
+                        <td><span class="badge badge-success">✅ QUALITY_INCOME</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="sector" class="tab-content">
+            <h2>Sector Momentum Leaders</h2>
+            <p>Performance des secteurs selon les métriques financières</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Meilleur Secteur</div>
+                    <div class="stat-value">Technologie</div>
+                    <div class="stat-label">Score: 8.7/10</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">ROE Moyen</div>
+                    <div class="stat-value">24.3%</div>
+                    <div class="stat-label">Tous secteurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Marge Nette Moy.</div>
+                    <div class="stat-value">15.8%</div>
+                    <div class="stat-label">Tous secteurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P/E Moyen</div>
+                    <div class="stat-value">18.2</div>
+                    <div class="stat-label">Tous secteurs</div>
+                </div>
+            </div>
+            
+            <table class="sector-table">
+                <thead>
+                    <tr>
+                        <th>Secteur</th>
+                        <th>Nb. Entreprises</th>
+                        <th>ROE Moy.</th>
+                        <th>ROIC Moy.</th>
+                        <th>Marge Nette Moy.</th>
+                        <th>P/E Moy.</th>
+                        <th>Dette/Equity Moy.</th>
+                        <th>Momentum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Technologie</td>
+                        <td>24</td>
+                        <td>28.5%</td>
+                        <td>22.3%</td>
+                        <td>18.7%</td>
+                        <td>22.4</td>
+                        <td>0.8</td>
+                        <td><span class="badge badge-elite">🚀 ELITE_SECTOR</span></td>
+                    </tr>
+                    <tr>
+                        <td>Santé</td>
+                        <td>18</td>
+                        <td>22.1%</td>
+                        <td>18.5%</td>
+                        <td>16.2%</td>
+                        <td>19.8</td>
+                        <td>0.9</td>
+                        <td><span class="badge badge-strong">✅ STRONG_SECTOR</span></td>
+                    </tr>
+                    <tr>
+                        <td>Consommation</td>
+                        <td>15</td>
+                        <td>19.8%</td>
+                        <td>16.2%</td>
+                        <td>12.4%</td>
+                        <td>20.3</td>
+                        <td>1.2</td>
+                        <td><span class="badge badge-strong">✅ STRONG_SECTOR</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="eliminate" class="tab-content">
+            <h2>Entreprises à Éliminer Immédiatement</h2>
+            <p>Entreprises présentant des risques financiers significatifs</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>Dette/Equity</th>
+                        <th>Couv. Intérêts</th>
+                        <th>Ratio Courant</th>
+                        <th>ROE</th>
+                        <th>Marge Nette</th>
+                        <th>Raison</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>AMC</td>
+                        <td>AMC Entertainment</td>
+                        <td>Divertissement</td>
+                        <td>5.8</td>
+                        <td>0.3</td>
+                        <td>0.6</td>
+                        <td>-15.2%</td>
+                        <td>-25.4%</td>
+                        <td><span class="badge badge-danger">🚨 DETTE_TROP_ELEVEE</span></td>
+                    </tr>
+                    <tr>
+                        <td>BBBY</td>
+                        <td>Bed Bath & Beyond</td>
+                        <td>Détail</td>
+                        <td>4.2</td>
+                        <td>0.8</td>
+                        <td>0.9</td>
+                        <td>-12.8%</td>
+                        <td>-8.3%</td>
+                        <td><span class="badge badge-danger">🔥 COUVERTURE_INTERETS_DANGEREUSE</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="watchlist" class="tab-content">
+            <h2>Watchlist - Top Entreprises</h2>
+            <p>Entreprises présentant des fondamentaux solides et un faible risque</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Symbole</th>
+                        <th>Nom</th>
+                        <th>Secteur</th>
+                        <th>ROE</th>
+                        <th>Marge Nette</th>
+                        <th>Cash Flow Libre</th>
+                        <th>Dette/Equity</th>
+                        <th>Ratio Courant</th>
+                        <th>Score Sécurité</th>
+                        <th>Niveau</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MSFT</td>
+                        <td>Microsoft Corp.</td>
+                        <td>Technologie</td>
+                        <td>45.2%</td>
+                        <td>36.4%</td>
+                        <td>63.3B</td>
+                        <td>0.6</td>
+                        <td>2.1</td>
+                        <td>95</td>
+                        <td><span class="badge badge-elite">⭐ ELITE_SAFETY</span></td>
+                    </tr>
+                    <tr>
+                        <td>AAPL</td>
+                        <td>Apple Inc.</td>
+                        <td>Technologie</td>
+                        <td>147.3%</td>
+                        <td>25.3%</td>
+                        <td>111.4B</td>
+                        <td>1.8</td>
+                        <td>1.1</td>
+                        <td>88</td>
+                        <td><span class="badge badge-elite">⭐ ELITE_SAFETY</span></td>
+                    </tr>
+                    <tr>
+                        <td>JNJ</td>
+                        <td>Johnson & Johnson</td>
+                        <td>Santé</td>
+                        <td>25.8%</td>
+                        <td>18.7%</td>
+                        <td>22.1B</td>
+                        <td>0.4</td>
+                        <td>1.5</td>
+                        <td>85</td>
+                        <td><span class="badge badge-elite">⭐ ELITE_SAFETY</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>Tableau de Bord d'Analyse Financière - Données mises à jour quotidiennement</p>
+            <p>⚠️ Ce tableau de bord est à des fins éducatives uniquement. Faites vos propres recherches avant d'investir.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Désactiver tous les onglets et contenus
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Activer l'onglet et le contenu sélectionnés
+                    tab.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
